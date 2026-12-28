@@ -3,7 +3,9 @@ import Image from 'next/image';
 import type { ReactNode } from 'react';
 import { dictionary, durationWords, fill, isLang, timeWords, type Lang } from '@/i18n';
 import { chainStatus } from '@/lib/chain-data';
-import { remoteApiUrl } from '@/lib/explorer';
+import { isAmoyTestMode } from '@/lib/chain-contracts';
+import { INFO_SITE_URL } from '@/lib/public-links';
+
 import { formatCount, formatDuration, formatNex, formatPercent, shortHash } from '@/lib/format';
 import { GENESIS_FACTS, scheduledBlockReward } from '@/lib/reward';
 import { AutoRefresh, RelativeTime } from './live';
@@ -11,6 +13,7 @@ import { LINK_CLASS } from './table-bits';
 import { LanguageSwitcher } from './language-switcher';
 import { SearchBox } from './search-box';
 import { CommandPalette } from './command-palette';
+import { WalletButton } from './wallet-button';
 
 /**
  * The explorer's look is a warm, easy-on-the-eyes cream: an off-white page
@@ -38,14 +41,14 @@ export function Card({
   bodyClassName?: string;
 }) {
   return (
-    <section className="rounded-lg border border-stone-200 bg-white">
+    <section className="min-w-0 rounded-lg border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100 shadow-sm transition-colors">
       {(title || action) && (
-        <header className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 px-4 py-2.5">
-          <h2 className="text-sm font-semibold tracking-wide text-stone-900">{title}</h2>
+        <header className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 dark:border-stone-800 px-4 py-2.5">
+          <h2 className="text-sm font-semibold tracking-wide text-stone-900 dark:text-stone-100">{title}</h2>
           {action}
         </header>
       )}
-      <div className={bodyClassName}>{children}</div>
+      <div className={`min-w-0 ${bodyClassName}`}>{children}</div>
     </section>
   );
 }
@@ -64,12 +67,12 @@ export function Stat({ label, value, hint }: { label: string; value: string; hin
 /** Striped table used by every listing page (head labels + row cells). */
 export function Table({ head, rows }: { head: readonly string[]; rows: readonly ReactNode[][] }) {
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[34rem] text-left text-sm">
+    <div className="max-w-full overflow-x-auto">
+      <table className="w-full min-w-[34rem] text-left text-sm dark:text-stone-100">
         <thead>
-          <tr className="text-[11px] uppercase tracking-wide text-stone-500">
+          <tr className="text-[11px] uppercase tracking-wide text-stone-500 dark:text-stone-400">
             {head.map((label, index) => (
-              <th key={`${label}-${index}`} className="px-4 py-2 font-medium">
+              <th key={`${label}-${index}`} className="px-4 py-2 font-medium dark:text-stone-700">
                 {label}
               </th>
             ))}
@@ -77,9 +80,9 @@ export function Table({ head, rows }: { head: readonly string[]; rows: readonly 
         </thead>
         <tbody>
           {rows.map((cells, rowIndex) => (
-            <tr key={rowIndex} className="border-t border-stone-200 hover:bg-stone-50">
+            <tr key={rowIndex} className="border-t border-stone-200 dark:border-stone-800 hover:bg-stone-900 dark:hover:bg-stone-700">
               {cells.map((cell, cellIndex) => (
-                <td key={cellIndex} className="px-4 py-2 align-middle">
+                <td key={cellIndex} className="px-4 py-2 align-middle dark:text-stone-300">
                   {cell}
                 </td>
               ))}
@@ -150,7 +153,7 @@ export function ErrorState({ title, hint }: { title: string; hint?: string }) {
 }
 
 /**
- * Explorer chrome: header with search, the chain-wide stat bar, the testnet
+ * Explorer chrome: header with search, the chain-wide stat bar, the network
  * notice, and the footer. Server component — the stat bar reads the same
  * request-memoized status the pages use, and hides itself when there is no
  * data at all instead of printing zeros as facts.
@@ -160,7 +163,7 @@ export async function Shell({ lang, children }: { lang: Lang; children: ReactNod
   const words = durationWords(lang);
   const status = await chainStatus();
   // Data-source badge: truthful per read (a configured-but-dead node is not "live").
-  const live = status?.source === 'live' || (status === null && Boolean(remoteApiUrl()));
+  const live = status?.source === 'live';
   const reward = status && status.height > 0 ? scheduledBlockReward(status.height) : null;
   const correctRate = status ? formatPercent(status.correctAnswers, status.totalAnswers) : null;
 
@@ -197,6 +200,14 @@ export async function Shell({ lang, children }: { lang: Lang; children: ReactNod
             <a className="hover:text-stone-900" href="/api/explorer">
               {t.api}
             </a>
+            <a
+              className="hover:text-stone-900"
+              href={INFO_SITE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {lang === 'th' ? 'เกี่ยวกับโปรเจกต์' : 'Project info'}
+            </a>
           </nav>
           <div className="ml-auto flex min-w-[15rem] flex-1 items-center gap-2">
             <SearchBox placeholder={t.searchPlaceholder} lang={lang} />
@@ -213,9 +224,10 @@ export async function Shell({ lang, children }: { lang: Lang; children: ReactNod
               ]}
             />
             <LanguageSwitcher lang={lang} label={t.languageSwitch} current={lang === 'en' ? t.en : t.th} />
+            <WalletButton t={t} lang={lang} />
           </div>
         </div>
-        <p className="mx-auto max-w-7xl px-4 pb-2 text-xs text-stone-500">{t.siteTagline}</p>
+        <p className="mx-auto max-w-7xl px-4 pb-2 text-xs text-stone-500">{isAmoyTestMode() ? t.amoySiteTagline : t.siteTagline}</p>
       </header>
 
       {status && status.totalBlocks > 0 ? (
@@ -266,7 +278,7 @@ export async function Shell({ lang, children }: { lang: Lang; children: ReactNod
 
       <div className="mx-auto max-w-7xl px-4 py-4">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-stone-700">
-          <span>{t.testnet}</span>
+          <span>{isAmoyTestMode() ? t.amoyTestnetNotice : t.networkNotice}</span>
           <span className="flex items-center gap-3">
             <span className="text-stone-500">{live ? t.dataSourceLive : t.dataSourceSnapshot}</span>
             {live ? <AutoRefresh seconds={15} label={fill(t.autoRefresh, { seconds: 15 })} /> : null}
@@ -278,8 +290,18 @@ export async function Shell({ lang, children }: { lang: Lang; children: ReactNod
       <footer className="border-t border-stone-200 px-4 py-6">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 text-xs text-stone-500">
           <span>{t.footerNote}</span>
-          <span>
-            {t.brand} · {t.siteTagline}
+          <span className="flex flex-wrap items-center gap-2">
+            <span>
+              {t.brand} · {isAmoyTestMode() ? t.amoySiteTagline : t.siteTagline}
+            </span>
+            <a
+              className="underline decoration-amber-400 underline-offset-2 hover:decoration-amber-700"
+              href={INFO_SITE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {lang === 'th' ? 'เว็บข้อมูลโปรเจกต์ (IPFS)' : 'Project info site (IPFS)'}
+            </a>
           </span>
         </div>
       </footer>

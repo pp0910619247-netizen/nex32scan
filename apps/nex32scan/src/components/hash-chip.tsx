@@ -36,7 +36,7 @@ export function HashChip({
     [],
   );
 
-  if (!value) return <span className="text-stone-500">—</span>;
+  if (!value) return <span className="text-stone-500 dark:text-stone-400">—</span>;
 
   const copy = async () => {
     try {
@@ -50,9 +50,9 @@ export function HashChip({
     timer.current = setTimeout(() => setCopied(false), 1500);
   };
 
-  const label = <span className="font-mono text-xs text-stone-700">{shortHash(value, lead, tail)}</span>;
+  const label = <span className="font-mono text-xs text-stone-700 dark:text-stone-300">{shortHash(value, lead, tail)}</span>;
   const text = href ? (
-    <Link href={href} title={value} className="text-stone-900 underline decoration-amber-400 underline-offset-2 hover:decoration-amber-700">
+    <Link href={href} title={value} className="text-stone-900 dark:text-stone-100 underline decoration-gold underline-offset-2 hover:decoration-gold-400 dark:hover:decoration-gold-500">
       {label}
     </Link>
   ) : (
@@ -60,10 +60,10 @@ export function HashChip({
   );
 
   return (
-    <span className="inline-flex items-center gap-1.5">
+    <span className="inline-flex items-center gap-1.5 dark:text-stone-300">
       <span
         aria-hidden
-        className="h-4 w-4 shrink-0 rounded-full border border-stone-300"
+        className="h-4 w-4 shrink-0 rounded-full border border-stone-300 dark:border-stone-600"
         style={{ background: identiconBackground(value) }}
       />
       {text}
@@ -72,7 +72,7 @@ export function HashChip({
         onClick={copy}
         aria-label={copied ? copiedLabel : copyLabel}
         title={copied ? copiedLabel : copyLabel}
-        className="rounded border border-stone-200 px-1.5 py-0.5 text-[11px] text-stone-500 hover:border-amber-400 hover:text-stone-900 focus:outline-2 focus:outline-amber-500"
+        className="rounded border border-stone-200 dark:border-stone-600 px-1.5 py-0.5 text-[11px] text-stone-500 dark:text-stone-400 hover:border-gold dark:hover:text-gold focus:outline-2 focus:outline-gold"
       >
         {copied ? '✓' : '⧉'}
       </button>

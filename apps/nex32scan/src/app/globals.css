@@ -4,9 +4,13 @@
 
 /*
  * Warm cream, not a glaring white: the page sits on `#FAF6EC` (soft
- * yellow-white), cards stay pure white and the accent is the gold of the
- * brand mark (public/logo.png). Light-only, so the site looks the same
- * for every reader.
+ * yellow-white) and cards stay pure white. The gold of the brand mark
+ * (public/logo.png) is a FILL/ACCENT colour only — buttons, progress bars,
+ * status dots and selected states use `--nex-gold` with navy ink on top
+ * (`--nex-gold-ink`, ≈8:1) — never white text on gold. Small text and links
+ * on the cream background keep `--nex-accent` (#B45309, amber-700): gold as
+ * *text* on cream fails WCAG AA. Light-only, so the site looks the same for
+ * every reader.
  *
  * CSS variables below mirror `@nexus/shared` design tokens
  * (`palettes`/`radii`/`motion`) — tokens are the source of truth.
@@ -21,12 +25,55 @@
   --nex-text-secondary: #6B6259;
   --nex-accent: #B45309;
   --nex-accent-text: #FFFFFF;
+  --nex-gold: #F59E0B;
+  --nex-gold-ink: #0A0E17;
+  --nex-gold-hover: #D97706;
   --nex-success: #047857;
   --nex-warning: #B45309;
   --nex-danger: #B91C1C;
   --nex-info: #1D4ED8;
   --nex-radius-md: 8px;
   --nex-motion-normal: 220ms;
+}
+
+.dark {
+  color-scheme: dark;
+  --nex-bg: #1C1917;
+  --nex-surface: #292524;
+  --nex-surface-raised: #3D3633;
+  --nex-border: #44403C;
+  --nex-text: #F5F0EB;
+  --nex-text-secondary: #A8A29E;
+  --nex-accent: #FBBF24;
+  --nex-accent-text: #0A0E17;
+  --nex-gold: #F59E0B;
+  --nex-gold-ink: #0A0E17;
+  --nex-gold-hover: #FBBF24;
+  --nex-success: #34D399;
+  --nex-warning: #FBBF24;
+  --nex-danger: #F87171;
+  --nex-info: #60A5FA;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --nex-bg: #1C1917;
+    --nex-surface: #292524;
+    --nex-surface-raised: #3D3633;
+    --nex-border: #44403C;
+    --nex-text: #F5F0EB;
+    --nex-text-secondary: #A8A29E;
+    --nex-accent: #FBBF24;
+    --nex-accent-text: #0A0E17;
+    --nex-gold: #F59E0B;
+    --nex-gold-ink: #0A0E17;
+    --nex-gold-hover: #FBBF24;
+    --nex-success: #34D399;
+    --nex-warning: #FBBF24;
+    --nex-danger: #F87171;
+    --nex-info: #60A5FA;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -37,5 +84,5 @@
 }
 
 body {
-  @apply bg-[#FAF6EC] text-stone-900 antialiased;
+  @apply bg-nex-bg text-nex-ink antialiased;
 }

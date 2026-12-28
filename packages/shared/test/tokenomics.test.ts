@@ -113,5 +113,23 @@ describe('splitBlockReward (order: 10% treasury → 40/60 of remaining)', () => 
       coMinersWei: 0n,
     });
     expect(() => splitBlockReward(-1n)).toThrow(RangeError);
+    expect(() => splitBlockReward(-1n, 'no-correct-answer')).toThrow(RangeError);
+  });
+
+  it('gives 100% to the winner when nobody answered correctly (fallback)', () => {
+    const rewardWei = 1_051n * 10n ** 18n;
+    const split = splitBlockReward(rewardWei, 'no-correct-answer');
+    expect(split).toEqual({
+      impactTreasuryWei: 0n,
+      winnerWei: rewardWei,
+      coMinersWei: 0n,
+    });
+    expect(split.impactTreasuryWei + split.winnerWei + split.coMinersWei).toBe(rewardWei);
+    // Odd wei values stay whole too (no dust left behind).
+    expect(splitBlockReward(1_003n, 'no-correct-answer')).toEqual({
+      impactTreasuryWei: 0n,
+      winnerWei: 1_003n,
+      coMinersWei: 0n,
+    });
   });
 });

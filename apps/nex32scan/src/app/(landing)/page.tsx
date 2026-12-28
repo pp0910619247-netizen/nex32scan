@@ -7,13 +7,15 @@ import { LandingLanguageSwitcher } from '@/components/landing-lang-switcher';
 import { dictionary, isLang, LANG_COOKIE, type Lang } from '@/i18n';
 import { formatCount } from '@/lib/format';
 import { GENESIS_FACTS } from '@/lib/reward';
+import { isAmoyTestMode } from '@/lib/chain-contracts';
 
 const GITHUB_URL = 'https://github.com/pp0910619247-netizen/NexusArchitect32';
 
 export const metadata: Metadata = {
   title: 'Nexus Architect (NEX) — Mine knowledge. Shape impact.',
-  description:
-    'Knowledge-mining blockchain, a personal AI agent and an Impact Treasury on Polygon mainnet. Explore sealed blocks, answers and the locked Genesis tokenomics.',
+  description: isAmoyTestMode()
+    ? 'Knowledge-mining blockchain, a personal AI agent and an Impact Treasury on the Polygon Amoy testnet (chain 80002, test funds only). Explore sealed blocks, answers and the locked Genesis tokenomics.'
+    : 'Knowledge-mining blockchain, a personal AI agent and an Impact Treasury on Polygon mainnet. Explore sealed blocks, answers and the locked Genesis tokenomics.',
 };
 
 /** Allocation bars, derived from the locked tokenomics constants (never typed by hand). */
@@ -47,7 +49,7 @@ export default function Home() {
           </div>
           <div className="flex items-center gap-2">
             <LandingLanguageSwitcher lang={lang} enLabel={t.en} thLabel={t.th} />
-            <Link href={`/${lang}`} className="rounded bg-amber-700 px-3 py-1.5 text-sm font-semibold text-white hover:bg-amber-800">
+            <Link href={`/${lang}`} className="rounded bg-nex-gold px-3 py-1.5 text-sm font-semibold text-nex-gold-ink hover:bg-nex-gold-hover">
               {t.landingExplorer}
             </Link>
           </div>
@@ -57,14 +59,14 @@ export default function Home() {
       <main>
         <section className="mx-auto max-w-6xl px-4 pb-16 pt-16 text-center sm:pt-24">
           <span className="inline-block rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-medium text-amber-800">
-            {t.landingTestnetBadge}
+            {isAmoyTestMode() ? t.amoyLandingNetworkBadge : t.landingNetworkBadge}
           </span>
           <h1 className="mx-auto mt-6 max-w-3xl text-4xl font-bold tracking-tight text-stone-900 sm:text-5xl">
             {t.landingTagline}
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-stone-600">{t.landingDescription}</p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-            <Link href={`/${lang}`} className="rounded bg-amber-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-amber-800">
+            <Link href={`/${lang}`} className="rounded bg-nex-gold px-5 py-2.5 text-sm font-semibold text-nex-gold-ink shadow-sm hover:bg-nex-gold-hover">
               {t.landingExplorer} →
             </Link>
             <a href={GITHUB_URL} target="_blank" rel="noreferrer" className="rounded border border-stone-300 bg-white px-5 py-2.5 text-sm font-semibold text-stone-800 hover:border-stone-400">
@@ -108,7 +110,7 @@ export default function Home() {
                     </span>
                   </div>
                   <div className="mt-1 h-2 w-full overflow-hidden rounded bg-stone-100">
-                    <div className="h-full rounded bg-amber-600" style={{ width: `${row.pct}%` }} />
+                    <div className="h-full rounded bg-nex-gold" style={{ width: `${row.pct}%` }} />
                   </div>
                 </div>
               ))}
@@ -129,7 +131,7 @@ export default function Home() {
             </a>
             <a href={`${GITHUB_URL}/tree/main/packages/contracts`} target="_blank" rel="noreferrer" className="rounded-lg border border-stone-200 bg-white p-6 hover:border-amber-300">
               <h3 className="text-base font-semibold text-stone-900">{t.landingProductContracts} ↗</h3>
-              <p className="mt-2 text-sm leading-relaxed text-stone-600">{t.landingProductContractsText}</p>
+              <p className="mt-2 text-sm leading-relaxed text-stone-600">{isAmoyTestMode() ? t.amoyLandingProductContractsText : t.landingProductContractsText}</p>
             </a>
           </div>
         </section>

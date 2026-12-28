@@ -13,6 +13,7 @@ import {
   INITIAL_BLOCK_REWARD_NEX,
   getBlockRewardWei,
   splitBlockReward,
+  type BlockRewardOutcome,
 } from '@nexus/shared';
 
 /** Locked tokenomics figures the explorer pages print verbatim. */
@@ -33,17 +34,26 @@ export interface BlockReward {
   readonly impactTreasuryWei: bigint;
   readonly winnerWei: bigint;
   readonly coMinersWei: bigint;
+  /** `'no-correct-answer'` when the whole reward goes to the first answerer. */
+  readonly outcome: BlockRewardOutcome;
 }
 
 /**
  * Reward schedule for a height, or `null` outside the Genesis Era (1–10,000)
  * where no emission is scheduled. Never throws on user-supplied input.
+ *
+ * @param height - Block height.
+ * @param outcome - `'standard'` (default 10/40/60 split) or
+ *   `'no-correct-answer'` (100% to the first answerer when nobody was right).
  */
-export function scheduledBlockReward(height: number): BlockReward | null {
+export function scheduledBlockReward(
+  height: number,
+  outcome: BlockRewardOutcome = 'standard',
+): BlockReward | null {
   if (!Number.isSafeInteger(height)) return null;
   if (height < GENESIS_FACTS.startBlock || height > GENESIS_FACTS.endBlock) return null;
   const rewardWei = getBlockRewardWei(height);
-  const split = splitBlockReward(rewardWei);
+  const split = splitBlockReward(rewardWei, outcome);
   return {
     height,
     era: Math.floor((height - GENESIS_FACTS.startBlock) / GENESIS_FACTS.halvingInterval),
@@ -51,6 +61,7 @@ export function scheduledBlockReward(height: number): BlockReward | null {
     impactTreasuryWei: split.impactTreasuryWei,
     winnerWei: split.winnerWei,
     coMinersWei: split.coMinersWei,
+    outcome,
   };
 }
 

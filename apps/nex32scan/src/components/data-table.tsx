@@ -82,7 +82,7 @@ export function DataTable<T>({
 
   return (
     <div>
-      <div className="flex flex-wrap items-center gap-2 px-4 py-2">
+      <div className="flex flex-wrap items-center gap-2 px-4 py-2 dark:text-stone-300">
         <input
           value={filter}
           onChange={(event) => {
@@ -91,22 +91,22 @@ export function DataTable<T>({
           }}
           placeholder={filterPlaceholder}
           aria-label={filterPlaceholder}
-          className="min-w-[12rem] flex-1 rounded border border-stone-200 px-2 py-1 text-sm outline-none placeholder:text-stone-400 focus:border-amber-500"
+          className="min-w-[12rem] flex-1 rounded border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 px-2 py-1 text-sm outline-none placeholder:text-stone-400 dark:placeholder:text-stone-500 text-stone-900 dark:text-stone-100 focus:border-gold transition-colors"
         />
         <button
           type="button"
           onClick={downloadCSV}
-          className="rounded border border-stone-200 px-2 py-1 text-xs text-stone-600 hover:border-amber-400 hover:text-stone-900 focus:outline-2 focus:outline-amber-500"
+          className="rounded border border-stone-200 dark:border-stone-700 px-2 py-1 text-xs text-stone-600 dark:text-stone-400 hover:border-gold hover:text-stone-900 dark:hover:text-stone-100 focus:outline-2 focus:outline-gold transition-colors"
         >
           {csvLabel} ({visible.length})
         </button>
         {totalPages > 1 ? (
-          <span className="ml-auto flex items-center gap-2 text-xs text-stone-600">
+          <span className="ml-auto flex items-center gap-2 text-xs text-stone-600 dark:text-stone-400">
             <button
               type="button"
               disabled={safePage <= 1}
               onClick={() => setPage((value) => Math.max(1, value - 1))}
-              className="rounded border border-stone-200 px-2 py-1 disabled:opacity-40"
+              className="rounded border border-stone-200 dark:border-stone-700 px-2 py-1 disabled:opacity-40 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
             >
               ←
             </button>
@@ -117,7 +117,7 @@ export function DataTable<T>({
               type="button"
               disabled={safePage >= totalPages}
               onClick={() => setPage((value) => value + 1)}
-              className="rounded border border-stone-200 px-2 py-1 disabled:opacity-40"
+              className="rounded border border-stone-200 dark:border-stone-700 px-2 py-1 disabled:opacity-40 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
             >
               →
             </button>
@@ -125,19 +125,19 @@ export function DataTable<T>({
         ) : null}
       </div>
       {pageRows.length === 0 ? (
-        <p className="p-4 text-sm text-stone-600">{emptyLabel}</p>
+        <p className="p-4 text-sm text-stone-600 dark:text-stone-400">{emptyLabel}</p>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[34rem] text-left text-sm">
+          <table className="w-full min-w-[34rem] text-left text-sm dark:text-stone-100">
             <thead>
-              <tr className="text-[11px] uppercase tracking-wide text-stone-500">
+              <tr className="text-[11px] uppercase tracking-wide text-stone-500 dark:text-stone-400">
                 {columns.map((column) => (
-                  <th key={column.key} className="px-4 py-2 font-medium" aria-sort={sortKey === column.key ? (sortDir === 'asc' ? 'ascending' : 'descending') : undefined}>
+                  <th key={column.key} className="px-4 py-2 font-medium dark:text-stone-700" aria-sort={sortKey === column.key ? (sortDir === 'asc' ? 'ascending' : 'descending') : undefined}>
                     {column.sortable ? (
                       <button
                         type="button"
                         onClick={() => toggleSort(column.key)}
-                        className="uppercase tracking-wide hover:text-stone-900 focus:outline-2 focus:outline-amber-500"
+                        className="uppercase tracking-wide hover:text-stone-900 dark:hover:text-stone-100 focus:outline-2 focus:outline-gold transition-colors"
                       >
                         {column.label}
                         {sortKey === column.key ? (sortDir === 'asc' ? ' ▲' : ' ▼') : ''}
@@ -151,9 +151,9 @@ export function DataTable<T>({
             </thead>
             <tbody>
               {pageRows.map((row, rowIndex) => (
-                <tr key={rowIndex} className="border-t border-stone-200 hover:bg-stone-50">
+                <tr key={rowIndex} className="border-t border-stone-200 dark:border-stone-800 hover:bg-stone-900 dark:hover:bg-stone-700">
                   {columns.map((column) => (
-                    <td key={column.key} className="px-4 py-2 align-middle">
+                    <td key={column.key} className="px-4 py-2 align-middle dark:text-stone-300">
                       {column.render(row)}
                     </td>
                   ))}

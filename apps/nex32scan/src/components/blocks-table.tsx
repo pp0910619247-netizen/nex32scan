@@ -12,7 +12,8 @@
  */
 import Link from 'next/link';
 import { DataTable, type DataColumn } from '@/components/data-table';
-import { AddressCell, Badge, LINK_CLASS } from '@/components/table-bits';
+import { AddressCell, Badge, LINK_CLASS } from '@/components/shell-client';
+
 import { RelativeTime } from '@/components/live';
 import { dictionary, timeWords, type Lang } from '@/i18n';
 import { formatCount, formatNex } from '@/lib/format';

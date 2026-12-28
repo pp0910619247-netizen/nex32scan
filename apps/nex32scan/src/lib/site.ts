@@ -1,10 +1,12 @@
 import type { Metadata, Viewport } from 'next';
+import { isAmoyTestMode } from '@/lib/chain-contracts';
 
 /** Canonical origin of the explorer — overridable for preview deployments. */
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://nexusarchitect.online';
 
-const DESCRIPTION =
-  'Explorer for the Nexus Architect knowledge chain on Polygon mainnet: sealed blocks, answers, tamper-proof commitments and the Genesis tokenomics schedule.';
+const DESCRIPTION = isAmoyTestMode()
+  ? 'Explorer for the Nexus Architect knowledge chain on the Polygon Amoy testnet (chain 80002, test funds only): sealed blocks, answers, tamper-proof commitments and the Genesis tokenomics schedule.'
+  : 'Explorer for the Nexus Architect knowledge chain on Polygon mainnet: sealed blocks, answers, tamper-proof commitments and the Genesis tokenomics schedule.';
 
 /**
  * Metadata shared by both root layouts (the landing page and the localized

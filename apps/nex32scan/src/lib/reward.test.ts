@@ -30,6 +30,17 @@ describe('Genesis reward view model', () => {
     expect(formatNex(reward.coMinersWei)).toBe('567.54');
   });
 
+  it('gives the whole block reward to the first answerer when nobody answered correctly', () => {
+    const reward = scheduledBlockReward(1, 'no-correct-answer');
+    expect(reward?.outcome).toBe('no-correct-answer');
+    expect(reward?.winnerWei).toBe(1_051n * NEX);
+    expect(reward?.impactTreasuryWei).toBe(0n);
+    expect(reward?.coMinersWei).toBe(0n);
+    expect(
+      reward!.impactTreasuryWei + reward!.winnerWei + reward!.coMinersWei,
+    ).toBe(reward!.rewardWei);
+  });
+
   it('returns null outside the Genesis Era and for garbage input', () => {
     expect(scheduledBlockReward(0)).toBeNull();
     expect(scheduledBlockReward(GENESIS_FACTS.endBlock + 1)).toBeNull();

@@ -59,12 +59,16 @@ export interface QuizExplorerBlock {
   readonly totalAnswers: number;
   readonly correctAnswers: number;
   /**
-   * Fastest correct answerer of the block — the 40% winner of the post-treasury
-   * reward. `null` while the block is open or when nobody answered correctly.
+   * Winner of the block — the fastest correct answerer (40% of the
+   * post-treasury reward). When nobody answered correctly, the first answerer
+   * takes the whole block reward instead. `null` only when the block has no
+   * answers (or is still open in a live view).
    */
   readonly winnerMiner?: string | null;
   /** Timestamp (ms) of the winning answer, for the "how fast" display. */
   readonly winnerAnsweredAt?: number | null;
+  /** True when `winnerMiner` won via the no-correct-answer fallback rule. */
+  readonly winnerFallback?: boolean;
   readonly answers?: readonly QuizExplorerAnswer[];
 }
 export interface ExplorerStats { readonly latestBlockHeight: number; readonly totalMiners: number; readonly impactTreasuryWei: bigint }

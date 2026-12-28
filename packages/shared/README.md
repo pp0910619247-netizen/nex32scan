@@ -2,7 +2,7 @@
 
 Shared building blocks for the Nexus Architect workspace: tokenomics constants (exact `bigint` wei math), block-reward calculation, domain types, and the EN/TH i18n dictionaries.
 
-> TESTNET ONLY — values follow `AGENTS.md` §4 (tokenomics) and §5 (memory policy). Never recompute these numbers elsewhere.
+> Mainnet values — follow `AGENTS.md` §4 (tokenomics) and §5 (memory policy). Never recompute these numbers elsewhere.
 
 ## Contents
 
@@ -39,7 +39,7 @@ t('nav.explorer', 'th'); // => 'เอ็กซ์พลอเรอร์'
 ```ts
 import { palettes, fontStacks, spacing, webVitalsBudgets } from '@nexus/shared';
 
-palettes.dark.accent; // => '#FFAB00' (brand amber)
+palettes.dark.accent; // => '#F59E0B' (brand gold, text-safe on navy)
 fontStacks.sans[0]; // => '"IBM Plex Sans Thai"'
 ```
 

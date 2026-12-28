@@ -11,8 +11,8 @@ import type { ReactNode } from 'react';
 import { type Lang } from '@/i18n';
 import { shortHash } from '@/lib/format';
 
-/** Every link in the explorer: black with a grey underline that darkens on hover. */
-export const LINK_CLASS = 'text-stone-900 underline decoration-amber-400 underline-offset-2 hover:decoration-amber-700';
+/** Every link in the explorer: dark text with gold underline that darkens on hover. */
+export const LINK_CLASS = 'text-stone-900 dark:text-stone-100 underline decoration-gold underline-offset-2 hover:decoration-gold-hover';
 
 /**
  * Tone semantics stay identical to the legacy shell styles: hue carries
@@ -20,11 +20,11 @@ export const LINK_CLASS = 'text-stone-900 underline decoration-amber-400 underli
  * outline = negative, muted = neutral, soft = neutral tag (discipline).
  */
 const BADGE_TONES = {
-  soft: 'bg-stone-100 text-stone-700',
+  soft: 'bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300',
   /** Gold = positive/revealed: milestone, correct answer, winner. */
-  solid: 'bg-amber-700 text-white',
-  outline: 'border border-stone-400 bg-white text-stone-700',
-  muted: 'bg-stone-200 text-stone-800',
+  solid: 'bg-gold text-gold-ink',
+  outline: 'border border-stone-400 dark:border-stone-600 bg-white dark:bg-stone-800 text-stone-700 dark:text-stone-300',
+  muted: 'bg-stone-200 dark:bg-stone-700 text-stone-800 dark:text-stone-200',
 } as const;
 
 /** Small pill label (HARD, MILESTONE, correct/incorrect, …). */
@@ -34,12 +34,12 @@ export function Badge({ tone = 'muted', children }: { tone?: keyof typeof BADGE_
 
 /** `0x1234…abcd` address cell. */
 export function ShortAddress({ address }: { address: string | null }) {
-  return <span className="font-mono text-xs text-stone-700">{shortHash(address, 8, 6)}</span>;
+  return <span className="font-mono text-xs text-stone-700 dark:text-stone-300">{shortHash(address, 8, 6)}</span>;
 }
 
 /** Address cell that links to the address page whenever it is a real 0x address. */
 export function AddressCell({ address, lang }: { address: string | null; lang: Lang }) {
-  if (!address) return <span className="text-stone-500">—</span>;
+  if (!address) return <span className="text-stone-500 dark:text-stone-400">—</span>;
   if (!/^0x[0-9a-fA-F]{40}$/.test(address)) return <ShortAddress address={address} />;
   return (
     <Link href={`/${lang}/address/${address.toLowerCase()}`} className={LINK_CLASS}>

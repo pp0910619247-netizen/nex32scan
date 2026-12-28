@@ -1,4 +1,5 @@
 import { ImageResponse } from 'next/og';
+import { isAmoyTestMode } from '@/lib/chain-contracts';
 
 export const runtime = 'edge';
 export const size = { width: 1200, height: 630 };
@@ -11,8 +12,11 @@ export const contentType = 'image/png';
 export default async function OpengraphImage({ params }: { params: { lang: string; height: string } }) {
   const lang = params.lang === 'th' ? 'th' : 'en';
   const title = lang === 'th' ? `บล็อก #${params.height}` : `Block #${params.height}`;
-  const subtitle =
-    lang === 'th'
+  const subtitle = isAmoyTestMode()
+    ? lang === 'th'
+      ? 'NEX32SCAN · เชนความรู้ · Polygon Amoy เครือข่ายทดสอบ'
+      : 'NEX32SCAN · Knowledge chain · Polygon Amoy testnet'
+    : lang === 'th'
       ? 'NEX32SCAN · เชนความรู้ · Polygon mainnet'
       : 'NEX32SCAN · Knowledge chain · Polygon mainnet';
   return new ImageResponse(

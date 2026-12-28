@@ -1,6 +1,7 @@
 import type { Config } from 'tailwindcss';
 export default {
   content: ['./src/**/*.{ts,tsx}'],
+  darkMode: 'class',
   theme: {
     extend: {
       fontFamily: {
@@ -16,6 +17,9 @@ export default {
           ink: 'var(--nex-text)',
           muted: 'var(--nex-text-secondary)',
           accent: 'var(--nex-accent)',
+          gold: 'var(--nex-gold)',
+          'gold-ink': 'var(--nex-gold-ink)',
+          'gold-hover': 'var(--nex-gold-hover)',
         },
       },
     },

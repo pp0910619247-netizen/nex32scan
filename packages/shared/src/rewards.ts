@@ -101,20 +101,43 @@ export function sumGenesisRewardsWei(): bigint {
 }
 
 /**
+ * How a block reward is split, based on the block's answers:
+ * - `standard`: at least one correct answer (10% treasury → 40/60 of remaining).
+ * - `no-correct-answer`: nobody answered correctly, so the whole reward goes to
+ *   the first answerer (owner rule).
+ */
+export type BlockRewardOutcome = 'standard' | 'no-correct-answer';
+
+/**
  * Splits a single block reward exactly as AGENTS.md §4 orders it:
  *
  * 1. Floor 10% to the ImpactTreasury.
  * 2. Of the remaining 90%, floor 40% to the winner and 60% to the co-miner pool.
  * 3. Any leftover wei from the integer divisions goes to the ImpactTreasury.
  *
+ * Fallback rule: when `outcome` is `'no-correct-answer'`, 100% of the block
+ * reward goes to the single winner (the first answerer) and the treasury and
+ * co-miner shares are zero.
+ *
  * The three outputs always sum back to `rewardWei` exactly.
  *
  * @param rewardWei - The block reward in wei (must be ≥ 0).
+ * @param outcome - `'standard'` (default) or `'no-correct-answer'`.
  * @throws {RangeError} When `rewardWei` is negative.
  */
-export function splitBlockReward(rewardWei: bigint): BlockRewardSplit {
+export function splitBlockReward(
+  rewardWei: bigint,
+  outcome: BlockRewardOutcome = 'standard',
+): BlockRewardSplit {
   if (rewardWei < 0n) {
     throw new RangeError(`Block reward cannot be negative: ${rewardWei}`);
+  }
+  if (outcome === 'no-correct-answer') {
+    return {
+      impactTreasuryWei: 0n,
+      winnerWei: rewardWei,
+      coMinersWei: 0n,
+    };
   }
   const treasuryShare = (rewardWei * IMPACT_TREASURY_BPS) / BPS_DENOMINATOR;
   const remaining = rewardWei - treasuryShare;

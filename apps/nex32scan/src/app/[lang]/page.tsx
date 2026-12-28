@@ -12,6 +12,7 @@ import { labFlags } from '@/lib/lab';
 import { formatCount, formatNex, optionText, optionsFor, revealedTextFor, truncate } from '@/lib/format';
 import { GENESIS_FACTS, scheduledBlockReward } from '@/lib/reward';
 import { pageAlternates } from '@/lib/seo';
+import { isAmoyTestMode } from '@/lib/chain-contracts';
 
 // Prerendered for both locales at build time → served as static HTML with no
 // serverless function (Hobby plan allows only 12 — see DEPLOY.md).
@@ -52,7 +53,7 @@ export default async function Page({ params }: { params: { lang: string } }) {
     <Shell lang={lang}>
       <section className="mb-6 rounded-lg border border-stone-200 bg-white p-6">
         <h1 className="text-2xl font-bold text-stone-900">{t.brand}</h1>
-        <p className="mt-1 text-sm text-stone-600">{t.siteTagline}</p>
+        <p className="mt-1 text-sm text-stone-600">{isAmoyTestMode() ? t.amoySiteTagline : t.siteTagline}</p>
         <div className="mt-4 max-w-2xl">
           <SearchBox placeholder={t.searchHint} lang={lang} />
         </div>
