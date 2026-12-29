@@ -1,0 +1,75 @@
+{
+  "network": "Polygon PoS mainnet",
+  "chainId": 137,
+  "note": "Generated from broadcast/Deploy.s.sol/137/run-latest.json after the owner-approved mainnet deploy on 2026-12-27. Contains only public addresses, tx hashes and block numbers; no key material.",
+  "deployedAt": "2026-12-27",
+  "deployer": "0x74CD6E9a955fD2339F4e746B083a9e7D6845E7a4",
+  "contracts": [
+    {
+      "name": "NexToken",
+      "address": "0x7c2B3aff030c9BFAA35Df44a85e7849AfD27e6Bc",
+      "deployTx": "0x1abba46b8ac22062f46bad77b44d5e586c34d16984ebba2aba105d2b2c71e5cf",
+      "block": 99774399
+    },
+    {
+      "name": "ImpactTreasury",
+      "address": "0xc9b1c153C5d0eA092358594a475e60b4E031F4cc",
+      "deployTx": "0xc5e7576bc0201e1ff1876d37c3ac97d90516be3dcb4a08835ab3974e11d6e4a7",
+      "block": 99774422
+    },
+    {
+      "name": "NexusMining",
+      "address": "0xb4758fD9f29B63Ce3371cE961ACfEd48C5d2D7A2",
+      "deployTx": "0xcd0b7e47882ade82e6215f598e69d064ae889cd751a1a9cc09b6a0233fe6fa0d",
+      "block": 99774424
+    },
+    {
+      "name": "TeamVesting",
+      "address": "0xeAE64047Bb5BBFF41bd6e93b985a60975BD22f62",
+      "deployTx": "0x9055365a8f8433c4fd32094d9341d4f9085904cc2eb95e14fee0952c5d44cd06",
+      "block": 99774440
+    },
+    {
+      "name": "MilestoneAnchor",
+      "address": "0xFf04387C20F6130DE98E248367E4Ce35C087bd0E",
+      "deployTx": "0xb217d9605a836a464c8259f0524f36a82a7364abc0cfd9a2ba14ab94e9c01d79",
+      "block": 99774441
+    },
+    {
+      "name": "QuizQuestionSet",
+      "address": "0xDcdb5e02A7F07979FAF966597252396bAD63E260",
+      "deployTx": "0xd7d53bddb23351ce112ffb9dba6496049636c6d2c9dcc86f1207f02a2b4d31fa",
+      "block": 99774443
+    }
+  ],
+  "setupCalls": [
+    {
+      "script": "Deploy.s.sol",
+      "contract": "NexToken",
+      "function": "grantRole(bytes32,address)",
+      "tx": "0x4a95c4dd7322f0e09d90b2f92f703404478e1cc7a53162cde26695674a047ef3",
+      "block": 99774444
+    },
+    {
+      "script": "Deploy.s.sol",
+      "contract": "NexusMining",
+      "function": "fundTeamVesting(address)",
+      "tx": "0xaf617bd0c31558d5aa6749c69aa62c34c606ad4bd9e69543dbe92ae15859cfb2",
+      "block": 99774445
+    },
+    {
+      "script": "Deploy.s.sol",
+      "contract": "QuizQuestionSet",
+      "function": "publishSet(uint256,bytes32,string,uint32)",
+      "tx": "0xd04e208716dc40e3392b1eb228ed124e1a381cd269f6fbb40b47eb258a3d34ec",
+      "block": 99774446
+    },
+    {
+      "script": "Deploy.s.sol",
+      "contract": "QuizQuestionSet",
+      "function": "storeItem(uint256,(string,string,string,string[4],string[4],bytes32,bytes32))",
+      "tx": "0x6019fa650d12ab04f4f6241f7dcb809f0d4ca502d04b9ea65b9f301d6e11d219",
+      "block": 99774447
+    }
+  ]
+}

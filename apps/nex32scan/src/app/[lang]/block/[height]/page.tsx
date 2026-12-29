@@ -77,6 +77,19 @@ export default async function Page({ params }: { params: { lang: string; height:
               ? t.notRevealed
               : `${t.publicAnswer}: ${truncate(revealedTextFor(block, lang) ?? t.answerUnknown, 60)}`}
           </Badge>
+          <span className="inline-flex items-center gap-1.5 rounded border border-gold/60 bg-gold/10 px-2 py-0.5 text-xs text-stone-800 dark:text-stone-100">
+            <span className="font-medium">{t.winnerLine}:</span>
+            {winnerMiner ? (
+              <>
+                <AddressCell address={winnerMiner} lang={lang} />
+                {fallback ? <Badge tone="soft">{t.winnerFallback}</Badge> : null}
+              </>
+            ) : (
+              <span className="text-stone-500 dark:text-stone-400">
+                {block.revealedAnswerIndex === null ? t.winnerPending : t.winnerNone}
+              </span>
+            )}
+          </span>
         </div>
 
         <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1fr)_280px]">

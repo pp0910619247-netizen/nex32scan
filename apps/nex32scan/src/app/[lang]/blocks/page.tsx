@@ -17,7 +17,7 @@ export default async function Page({ params }: { params: { lang: string } }) {
   const lang = langFrom(params.lang);
   const t = dictionary(lang);
   const snapshot = await (await indexer()).snapshot();
-  const rows = toBlocksTableRows(snapshot.quizBlocks ?? []);
+  const rows = toBlocksTableRows(snapshot.quizBlocks ?? [], lang);
 
   return (
     <Shell lang={lang}>

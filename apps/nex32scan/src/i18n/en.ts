@@ -147,7 +147,7 @@ export const en = {
   rewardOutsideEra: 'Outside the Genesis Era (blocks 1–10,000) — no reward is scheduled.',
   scheduledNote: 'Figures come from the locked tokenomics schedule; rewards are paid only after the contracts are deployed on Polygon mainnet.',
   amoyScheduledNote: 'Figures come from the locked tokenomics schedule; contracts are not yet deployed on the Amoy testnet (chain 80002) — figures are test data only.',
-  cadenceNote: 'One question per hour — the next block opens right after this one is sealed',
+  cadenceNote: 'One question per block — the next block opens right after this one is sealed',
   winnerLine: 'Winner this block',
   winnerNote: 'Fastest correct answer takes 40% of the reward left after the Impact Treasury.',
   poolNote: 'The other 60% is shared only by the miners who answered correctly in this block.',

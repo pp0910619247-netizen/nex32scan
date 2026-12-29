@@ -16,7 +16,7 @@ import { AddressCell, Badge, LINK_CLASS } from '@/components/shell-client';
 
 import { RelativeTime } from '@/components/live';
 import { dictionary, timeWords, type Lang } from '@/i18n';
-import { formatCount, formatNex } from '@/lib/format';
+import { formatCount, formatNex, truncate } from '@/lib/format';
 import type { BlocksTableRow } from '@/lib/blocks-table-rows';
 
 export function BlocksTable({ lang, rows }: { lang: Lang; rows: readonly BlocksTableRow[] }) {
@@ -46,6 +46,44 @@ export function BlocksTable({ lang, rows }: { lang: Lang; rows: readonly BlocksT
       sortValue: (row) => row.timestamp,
       text: (row) => new Date(row.timestamp).toISOString(),
       render: (row) => <RelativeTime timestamp={row.timestamp} words={words} />,
+    },
+    {
+      key: 'problem',
+      label: t.problem,
+      sortable: false,
+      text: (row) => row.prompt,
+      render: (row) => (
+        <span className="text-stone-700 dark:text-stone-300" title={row.prompt}>
+          {truncate(row.prompt, 70)}
+        </span>
+      ),
+    },
+    {
+      key: 'answer',
+      label: t.publicAnswer,
+      sortable: false,
+      text: (row) => row.correctAnswer ?? '',
+      render: (row) =>
+        row.correctAnswer === null ? (
+          <span className="text-xs text-stone-500 dark:text-stone-400">—</span>
+        ) : (
+          <Badge tone="solid">{truncate(row.correctAnswer, 40)}</Badge>
+        ),
+    },
+    {
+      key: 'winner',
+      label: t.winner,
+      sortable: true,
+      text: (row) => row.winner ?? '',
+      render: (row) =>
+        row.winner ? (
+          <div className="flex flex-wrap items-center gap-1.5">
+            <AddressCell address={row.winner} lang={lang} />
+            {row.winnerFallback ? <Badge tone="soft">{t.winnerFallback}</Badge> : null}
+          </div>
+        ) : (
+          <span className="text-xs text-stone-500 dark:text-stone-400">—</span>
+        ),
     },
     {
       key: 'miner',

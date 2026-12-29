@@ -19,15 +19,17 @@ function block(overrides: Partial<QuizExplorerBlock> = {}): QuizExplorerBlock {
     disciplineId: 'math',
     disciplineTh: 'คณิตศาสตร์',
     disciplineEn: 'Mathematics',
-    promptTh: 'p',
-    promptEn: 'p',
+    promptTh: 'คำถามไทย',
+    promptEn: 'English question',
     options: ['a', 'b'],
     contentHash: '0xc',
     revealedAnswerIndex: 0,
-    revealedAnswerText: 'a',
+    revealedAnswerText: 'ก',
+    revealedAnswerTextEn: 'a',
     answerCommitment: '0xs',
     totalAnswers: 3,
     correctAnswers: 2,
+    winnerMiner: '0xwinner',
     ...overrides,
   } as QuizExplorerBlock;
 }
@@ -53,5 +55,40 @@ describe('toBlocksTableRows (RSC-safe row mapping)', () => {
 
     const [afterEra] = toBlocksTableRows([block({ height: 10_001 })]);
     expect(afterEra!.rewardWei).toBeNull();
+  });
+
+  it('shows the question, the revealed correct answer, and the winner in the page language', () => {
+    const [enRow] = toBlocksTableRows([block()], 'en');
+    expect(enRow!.prompt).toBe('English question');
+    expect(enRow!.correctAnswer).toBe('a');
+    expect(enRow!.winner).toBe('0xwinner');
+    expect(enRow!.winnerFallback).toBe(false);
+
+    const [thRow] = toBlocksTableRows([block()], 'th');
+    expect(thRow!.prompt).toBe('คำถามไทย');
+    expect(thRow!.correctAnswer).toBe('ก');
+  });
+
+  it('shows a pending answer instead of guessing when the block is not revealed', () => {
+    const [row] = toBlocksTableRows([
+      block({ revealedAnswerIndex: null, revealedAnswerText: null, revealedAnswerTextEn: null }),
+    ]);
+    expect(row!.correctAnswer).toBeNull();
+  });
+
+  it('marks the first answerer as fallback winner when nobody answered correctly', () => {
+    const [row] = toBlocksTableRows([
+      block({
+        winnerMiner: null,
+        totalAnswers: 2,
+        correctAnswers: 0,
+        answers: [
+          { miner: '0xfirst', choice: 1, correct: false, answeredAt: 1, commitmentHash: '0x1' },
+          { miner: '0xsecond', choice: 0, correct: false, answeredAt: 2, commitmentHash: '0x2' },
+        ],
+      }),
+    ]);
+    expect(row!.winner).toBe('0xfirst');
+    expect(row!.winnerFallback).toBe(true);
   });
 });

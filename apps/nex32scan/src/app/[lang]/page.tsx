@@ -104,24 +104,28 @@ export default async function Page({ params }: { params: { lang: string } }) {
             <p className="p-4 text-sm text-stone-600">{t.noData}</p>
           ) : (
             <Table
-              head={[t.block, t.tableAge, t.tableMiner, t.tableAnswers, t.tableReward]}
-              rows={blocks.map((block) => [
-                <div key="height" className="flex flex-wrap items-center gap-2">
-                  <Link className="text-stone-900 underline decoration-amber-400 underline-offset-2 hover:decoration-amber-700" href={`/${lang}/block/${block.height}`}>
-                    #{formatCount(block.height)}
-                  </Link>
-                  {block.isHard ? <Badge tone="outline">{t.hard}</Badge> : null}
-                  {block.isMilestone ? <Badge tone="solid">{t.milestone}</Badge> : null}
-                </div>,
-                <RelativeTime key="age" timestamp={block.timestamp} words={words} />,
-                <AddressCell key="miner" address={block.miner} lang={lang} />,
-                <span key="answers" title={`${t.correct}: ${formatCount(block.correctAnswers)}`}>
-                  {formatCount(block.totalAnswers)}
-                </span>,
-                <span key="reward" className="text-stone-700">
-                  {rewardLabel(block.height)}
-                </span>,
-              ])}
+              head={[t.block, t.tableAge, t.winner, t.tableAnswers, t.tableReward]}
+              rows={blocks.map((block) => {
+                const fallback = block.totalAnswers > 0 && block.correctAnswers === 0;
+                const winnerMiner = block.winnerMiner ?? (fallback ? (block.answers?.[0]?.miner ?? null) : null);
+                return [
+                  <div key="height" className="flex flex-wrap items-center gap-2">
+                    <Link className="text-stone-900 underline decoration-amber-400 underline-offset-2 hover:decoration-amber-700" href={`/${lang}/block/${block.height}`}>
+                      #{formatCount(block.height)}
+                    </Link>
+                    {block.isHard ? <Badge tone="outline">{t.hard}</Badge> : null}
+                    {block.isMilestone ? <Badge tone="solid">{t.milestone}</Badge> : null}
+                  </div>,
+                  <RelativeTime key="age" timestamp={block.timestamp} words={words} />,
+                  <AddressCell key="winner" address={winnerMiner} lang={lang} />,
+                  <span key="answers" title={`${t.correct}: ${formatCount(block.correctAnswers)}`}>
+                    {formatCount(block.totalAnswers)}
+                  </span>,
+                  <span key="reward" className="text-stone-700">
+                    {rewardLabel(block.height)}
+                  </span>,
+                ];
+              })}
             />
           )}
         </Card>
