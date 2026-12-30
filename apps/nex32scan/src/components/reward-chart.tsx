@@ -1,9 +1,13 @@
 'use client';
 
 /**
- * PerBlockRewardChart — Line chart showing per-block reward decreasing over eras.
+ * PerBlockRewardChart — line chart of the scheduled per-block reward across
+ * the ten Genesis halving eras. The vertical axis starts at zero and uses
+ * bigint wei for every tick, so labels stay exact (no float dust) and each
+ * point's height is its true share of the axis.
  */
 import { useState, useRef, useEffect } from 'react';
+import { niceRewardAxis, weiRatio } from '@/lib/chart';
 import { formatNex } from '@/lib/format';
 import type { GenesisEraRow } from '@/lib/reward';
 
@@ -11,17 +15,18 @@ interface Point {
   x: number;
   y: number;
   era: number;
-  rewardWei: string;
+  rewardWei: bigint;
   fromBlock: number;
   toBlock: number;
 }
 
 const WIDTH = 640;
 const HEIGHT = 200;
-const PAD_LEFT = 60;
+const PAD_LEFT = 78;
 const PAD_RIGHT = 20;
 const PAD_TOP = 20;
 const PAD_BOTTOM = 40;
+const PLOT_HEIGHT = HEIGHT - PAD_TOP - PAD_BOTTOM;
 
 export function PerBlockRewardChart({
   eras,
@@ -33,45 +38,41 @@ export function PerBlockRewardChart({
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const svgRef = useRef<SVGSVGElement>(null);
 
-  // Prepare data points
-  const points: Point[] = eras.map((era, index) => {
-    const x = PAD_LEFT + index * (WIDTH - PAD_LEFT - PAD_RIGHT) / Math.max(1, eras.length - 1);
-    return {
-      x,
-      y: 0, // Will be calculated after scaling
-      era: era.era,
-      rewardWei: era.rewardWei.toString(),
-      fromBlock: era.fromBlock,
-      toBlock: era.toBlock,
-    };
-  });
+  const maxRewardWei = eras.reduce((max, era) => (era.rewardWei > max ? era.rewardWei : max), 0n);
+  const axis = niceRewardAxis(maxRewardWei);
+  const stepX = eras.length > 1 ? (WIDTH - PAD_LEFT - PAD_RIGHT) / (eras.length - 1) : 0;
 
-  // Scale Y values
-  const rewards = points.map(p => Number(p.rewardWei) / 1e18);
-  const maxReward = Math.max(...rewards);
-  const minReward = Math.min(...rewards);
-  const rewardRange = maxReward - minReward || 1;
+  const points: Point[] = eras.map((era, index) => ({
+    x: PAD_LEFT + index * stepX,
+    y: PAD_TOP + PLOT_HEIGHT * (1 - weiRatio(era.rewardWei, axis.axisMaxWei)),
+    era: era.era,
+    rewardWei: era.rewardWei,
+    fromBlock: era.fromBlock,
+    toBlock: era.toBlock,
+  }));
 
-  points.forEach((p, i) => {
-    const reward = rewards[i] ?? 0;
-    p.y = PAD_TOP + (HEIGHT - PAD_TOP - PAD_BOTTOM) * (1 - (reward - minReward) / rewardRange);
-  });
+  // Smooth curve path through the data points.
+  const pathData = points
+    .map((p, i) => {
+      if (i === 0) return `M ${p.x} ${p.y}`;
+      const prev = points[i - 1];
+      if (!prev) return `M ${p.x} ${p.y}`;
+      const cpX = (prev.x + p.x) / 2;
+      return `Q ${cpX} ${prev.y} ${p.x} ${p.y}`;
+    })
+    .join(' ');
 
-  // Generate smooth curve path
-  const pathData = points.map((p, i) => {
-    if (i === 0) return `M ${p.x} ${p.y}`;
-    const prev = points[i - 1];
-    if (!prev) return `M ${p.x} ${p.y}`;
-    const cpX = (prev.x + p.x) / 2;
-    return `Q ${cpX} ${prev.y} ${p.x} ${p.y}`;
-  }).join(' ');
-
-  // Y-axis grid lines
-  const yGridLines = [0, 0.25, 0.5, 0.75, 1].map(frac => {
-    const y = PAD_TOP + (HEIGHT - PAD_TOP - PAD_BOTTOM) * frac;
-    const value = maxReward - (maxReward - minReward) * frac;
-    return { y, value: formatNex(BigInt(Math.round(value * 1e18))) };
-  });
+  // One grid line per tick, top (axis max) to bottom (zero).
+  const gridLines = axis.ticksWei
+    .map((wei, index) => {
+      const frac = axis.ticksWei.length > 1 ? index / (axis.ticksWei.length - 1) : 0;
+      return {
+        wei,
+        label: formatNex(wei),
+        y: PAD_TOP + PLOT_HEIGHT * (1 - frac),
+      };
+    })
+    .reverse();
 
   useEffect(() => {
     const svg = svgRef.current;
@@ -80,9 +81,10 @@ export function PerBlockRewardChart({
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
         e.preventDefault();
-        const newIndex = e.key === 'ArrowRight'
-          ? Math.min(points.length - 1, (hoveredIndex ?? -1) + 1)
-          : Math.max(0, (hoveredIndex ?? points.length) - 1);
+        const newIndex =
+          e.key === 'ArrowRight'
+            ? Math.min(points.length - 1, (hoveredIndex ?? -1) + 1)
+            : Math.max(0, (hoveredIndex ?? points.length) - 1);
         setHoveredIndex(newIndex);
       } else if (e.key === 'Escape') {
         setHoveredIndex(null);
@@ -92,6 +94,10 @@ export function PerBlockRewardChart({
     svg.addEventListener('keydown', handleKeyDown);
     return () => svg.removeEventListener('keydown', handleKeyDown);
   }, [points.length, hoveredIndex]);
+
+  const firstPoint = points[0];
+  const lastPoint = points[points.length - 1];
+  if (!firstPoint || !lastPoint) return null;
 
   return (
     <svg
@@ -106,9 +112,9 @@ export function PerBlockRewardChart({
       onBlur={() => setHoveredIndex(null)}
     >
       {/* Y-axis grid lines and labels */}
-      <g strokeWidth="0.5" strokeDasharray="4 4" className="text-stone-400 dark:text-stone-600">
-        {yGridLines.map((line) => (
-          <g key={line.value}>
+      <g strokeWidth="0.5" strokeDasharray="4 4">
+        {gridLines.map((line) => (
+          <g key={line.wei.toString()}>
             <line
               x1={PAD_LEFT}
               y1={line.y}
@@ -125,7 +131,7 @@ export function PerBlockRewardChart({
               fill="currentColor"
               className="text-stone-500 dark:text-stone-400"
             >
-              {line.value} NEX
+              {`${line.label} NEX`}
             </text>
           </g>
         ))}
@@ -148,7 +154,7 @@ export function PerBlockRewardChart({
 
       {/* Area under curve */}
       <path
-        d={`${pathData} L ${points[points.length - 1]?.x ?? 0} ${HEIGHT - PAD_BOTTOM} L ${points[0]?.x ?? 0} ${HEIGHT - PAD_BOTTOM} Z`}
+        d={`${pathData} L ${lastPoint.x} ${HEIGHT - PAD_BOTTOM} L ${firstPoint.x} ${HEIGHT - PAD_BOTTOM} Z`}
         fill="#F59E0B"
         fillOpacity={0.1}
         className="dark:fill-gold/10"
@@ -166,6 +172,8 @@ export function PerBlockRewardChart({
       {/* Data points */}
       {points.map((p, i) => {
         const isHovered = hoveredIndex === i;
+        const boxX = Math.max(4, Math.min(WIDTH - 184, p.x - 90));
+        const boxY = p.y < 96 ? Math.min(HEIGHT - 68, p.y + 12) : p.y - 70;
 
         return (
           <g
@@ -186,10 +194,10 @@ export function PerBlockRewardChart({
             {isHovered && (
               <g className="pointer-events-none">
                 <rect
-                  x={Math.max(4, Math.min(WIDTH - 184, p.x - 90))}
-                  y={Math.max(4, p.y - 70)}
+                  x={boxX}
+                  y={boxY}
                   width={180}
-                  height={60}
+                  height={62}
                   rx={6}
                   fill="rgba(10, 14, 23, 0.95)"
                   className="dark:fill-stone-50"
@@ -198,8 +206,8 @@ export function PerBlockRewardChart({
                   strokeOpacity={0.3}
                 />
                 <text
-                  x={Math.max(12, Math.min(WIDTH - 176, p.x - 82))}
-                  y={Math.max(20, p.y - 54)}
+                  x={boxX + 10}
+                  y={boxY + 17}
                   fontSize={12}
                   fontWeight={600}
                   fill="#F5F0EB"
@@ -208,22 +216,22 @@ export function PerBlockRewardChart({
                   {`Era ${p.era}`}
                 </text>
                 <text
-                  x={Math.max(12, Math.min(WIDTH - 176, p.x - 82))}
-                  y={Math.max(38, p.y - 36)}
+                  x={boxX + 10}
+                  y={boxY + 35}
                   fontSize={11}
                   fill="#A8A29E"
-                  className="dark:fill-stone-400"
+                  className="dark:fill-stone-600"
                 >
-                  {`Per block: ${formatNex(BigInt(p.rewardWei))} NEX`}
+                  {`Per block: ${formatNex(p.rewardWei)} NEX`}
                 </text>
                 <text
-                  x={Math.max(12, Math.min(WIDTH - 176, p.x - 82))}
-                  y={Math.max(56, p.y - 18)}
+                  x={boxX + 10}
+                  y={boxY + 52}
                   fontSize={10}
                   fill="#78716C"
                   className="dark:fill-stone-500"
                 >
-                  {`Blocks ${p.fromBlock}–${p.toBlock}`}
+                  {`Blocks ${p.fromBlock.toLocaleString('en-US')}–${p.toBlock.toLocaleString('en-US')}`}
                 </text>
               </g>
             )}

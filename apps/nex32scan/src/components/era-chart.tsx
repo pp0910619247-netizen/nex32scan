@@ -2,17 +2,22 @@
 
 /**
  * EraChart — SVG bar chart of Genesis Era emission per halving era.
- * Client component with interactive tooltips.
+ * Bars are scaled against a clean zero-based bigint axis; exact wei figures
+ * stay in the tooltip and in the halving table next to the chart.
  */
 import { useState, useRef, useEffect } from 'react';
 import { chartPalette } from '@nexus/shared';
-import { barCenters, scaleBars } from '@/lib/chart';
+import { niceRewardAxis, weiRatio } from '@/lib/chart';
 import { formatNex } from '@/lib/format';
 import type { GenesisEraRow } from '@/lib/reward';
 
 const WIDTH = 640;
 const HEIGHT = 180;
+const PAD_LEFT = 84;
+const PAD_RIGHT = 8;
+const PAD_TOP = 10;
 const PAD_BOTTOM = 22;
+const PLOT_HEIGHT = HEIGHT - PAD_TOP - PAD_BOTTOM;
 
 export function EraChart({
   eras,
@@ -24,10 +29,21 @@ export function EraChart({
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const svgRef = useRef<SVGSVGElement>(null);
 
-  const totalsNex = eras.map((era) => Number(era.eraTotalWei) / 1e18);
-  const heights = scaleBars(totalsNex, HEIGHT - PAD_BOTTOM);
-  const centers = barCenters(eras.length, WIDTH);
-  const slot = WIDTH / Math.max(1, eras.length);
+  const maxTotalWei = eras.reduce((max, era) => (era.eraTotalWei > max ? era.eraTotalWei : max), 0n);
+  const axis = niceRewardAxis(maxTotalWei);
+  const gridLines = axis.ticksWei
+    .map((wei, index) => {
+      const frac = axis.ticksWei.length > 1 ? index / (axis.ticksWei.length - 1) : 0;
+      return {
+        wei,
+        label: formatNex(wei),
+        y: HEIGHT - PAD_BOTTOM - PLOT_HEIGHT * frac,
+      };
+    })
+    .reverse();
+
+  const plotWidth = WIDTH - PAD_LEFT - PAD_RIGHT;
+  const slot = plotWidth / Math.max(1, eras.length);
   const barWidth = Math.max(8, slot - 10);
 
   // Handle keyboard navigation for accessibility
@@ -38,9 +54,10 @@ export function EraChart({
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
         e.preventDefault();
-        const newIndex = e.key === 'ArrowRight'
-          ? Math.min(eras.length - 1, (hoveredIndex ?? -1) + 1)
-          : Math.max(0, (hoveredIndex ?? eras.length) - 1);
+        const newIndex =
+          e.key === 'ArrowRight'
+            ? Math.min(eras.length - 1, (hoveredIndex ?? -1) + 1)
+            : Math.max(0, (hoveredIndex ?? eras.length) - 1);
         setHoveredIndex(newIndex);
       } else if (e.key === 'Escape') {
         setHoveredIndex(null);
@@ -63,40 +80,40 @@ export function EraChart({
       onFocus={() => setHoveredIndex(0)}
       onBlur={() => setHoveredIndex(null)}
     >
-      {/* Grid lines */}
-      <g className="text-stone-400 dark:text-stone-600" strokeWidth="0.5" strokeDasharray="4 4">
-        {[0.25, 0.5, 0.75].map((frac) => (
-          <line
-            key={frac}
-            x1={0}
-            y1={HEIGHT - PAD_BOTTOM - (HEIGHT - PAD_BOTTOM) * frac}
-            x2={WIDTH}
-            y2={HEIGHT - PAD_BOTTOM - (HEIGHT - PAD_BOTTOM) * frac}
-            className="stroke-stone-200 dark:stroke-stone-700"
-          />
-        ))}
-      </g>
-
-      {/* Y-axis labels */}
-      <g fontSize={10} fill="currentColor" className="text-stone-500 dark:text-stone-400">
-        {[0.25, 0.5, 0.75].map((frac) => (
-          <text
-            key={frac}
-            x={-8}
-            y={HEIGHT - PAD_BOTTOM - (HEIGHT - PAD_BOTTOM) * frac}
-            textAnchor="end"
-            dominantBaseline="middle"
-          >
-            {formatNex(BigInt(Math.round(1e18 * (totalsNex.reduce((a, b) => Math.max(a, b), 0) * frac))))}
-          </text>
+      {/* Grid lines + exact Y-axis labels */}
+      <g strokeWidth="0.5" strokeDasharray="4 4">
+        {gridLines.map((line) => (
+          <g key={line.wei.toString()}>
+            <line
+              x1={PAD_LEFT}
+              y1={line.y}
+              x2={WIDTH - PAD_RIGHT}
+              y2={line.y}
+              className="stroke-stone-200 dark:stroke-stone-700"
+            />
+            <text
+              x={PAD_LEFT - 8}
+              y={line.y}
+              textAnchor="end"
+              dominantBaseline="middle"
+              fontSize={10}
+              fill="currentColor"
+              className="text-stone-500 dark:text-stone-400"
+            >
+              {line.label}
+            </text>
+          </g>
         ))}
       </g>
 
       {eras.map((era, index) => {
-        const height = heights[index] ?? 0;
-        const x = (centers[index] ?? 0) - barWidth / 2;
+        const center = PAD_LEFT + slot * index + slot / 2;
+        const height = weiRatio(era.eraTotalWei, axis.axisMaxWei) * PLOT_HEIGHT;
+        const x = center - barWidth / 2;
         const y = HEIGHT - PAD_BOTTOM - height;
         const isHovered = hoveredIndex === index;
+        const boxX = Math.max(4, Math.min(WIDTH - 164, center - 80));
+        const boxY = Math.max(4, Math.min(HEIGHT - 56, y - 62));
 
         return (
           <g
@@ -114,15 +131,14 @@ export function EraChart({
               height={Math.max(2, height)}
               rx={3}
               fill={chartPalette[index % chartPalette.length]}
-              className={`transition-all ${isHovered ? 'opacity-100 scale-105 cursor-pointer' : 'opacity-80 hover:opacity-100'}`}
-              transformOrigin={`${x + barWidth / 2} ${y + Math.max(2, height)}`}
+              className={`transition-all ${isHovered ? 'opacity-100 cursor-pointer' : 'opacity-80 hover:opacity-100'}`}
             />
             {/* Hover tooltip */}
             {isHovered && (
               <g className="pointer-events-none">
                 <rect
-                  x={Math.max(0, Math.min(WIDTH - 160, (centers[index] ?? 0) - 80))}
-                  y={Math.max(0, y - 60)}
+                  x={boxX}
+                  y={boxY}
                   width={160}
                   height={52}
                   rx={6}
@@ -132,8 +148,8 @@ export function EraChart({
                   strokeWidth="1"
                 />
                 <text
-                  x={Math.max(8, Math.min(WIDTH - 152, (centers[index] ?? 0) - 72))}
-                  y={Math.max(16, y - 44)}
+                  x={boxX + 10}
+                  y={boxY + 17}
                   fontSize={12}
                   fontWeight={600}
                   fill="#F5F0EB"
@@ -142,27 +158,27 @@ export function EraChart({
                   {`Era ${era.era}`}
                 </text>
                 <text
-                  x={Math.max(8, Math.min(WIDTH - 152, (centers[index] ?? 0) - 72))}
-                  y={Math.max(32, y - 28)}
+                  x={boxX + 10}
+                  y={boxY + 33}
                   fontSize={11}
                   fill="#A8A29E"
-                  className="dark:fill-stone-400"
+                  className="dark:fill-stone-600"
                 >
                   {`${formatNex(era.eraTotalWei)} NEX`}
                 </text>
                 <text
-                  x={Math.max(8, Math.min(WIDTH - 152, (centers[index] ?? 0) - 72))}
-                  y={Math.max(48, y - 12)}
+                  x={boxX + 10}
+                  y={boxY + 47}
                   fontSize={10}
                   fill="#78716C"
                   className="dark:fill-stone-500"
                 >
-                  {`Blocks ${formatNex(BigInt(era.fromBlock))}–${formatNex(BigInt(era.toBlock))}`}
+                  {`Blocks ${era.fromBlock.toLocaleString('en-US')}–${era.toBlock.toLocaleString('en-US')}`}
                 </text>
               </g>
             )}
             <text
-              x={centers[index]}
+              x={center}
               y={HEIGHT - 6}
               textAnchor="middle"
               fontSize={11}
